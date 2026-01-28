@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LLM Request",
+  "description": "Request sent to Azure AI Foundry for Sanskrit translation",
+  "type": "object",
+  "required": [
+    "messages",
+    "model",
+    "temperature",
+    "max_tokens"
+  ],
+  "properties": {
+    "messages": {
+      "type": "array",
+      "description": "OpenAI chat completion format messages",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "user"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "Message content (includes structured prompt for JSON output)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": [
+        {
+          "role": "user",
+          "content": "Translate the following English phrase to a Sanskrit name.\n\nEnglish phrase: \"flowing river\"\n\nRespond ONLY with valid JSON in this exact format (no markdown, no extra text):\n{\"english_input\": \"flowing river\", \"sanskrit_name\": \"...\", \"meaning\": \"...\", \"transliteration\": \"...\"}"
+        }
+      ]
+    },
+    "model": {
+      "type": "string",
+      "description": "Azure AI Foundry model name (from AZURE_MODEL_NAME env var)",
+      "example": "gpt-4"
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "LLM temperature for deterministic translations (lower = more consistent)",
+      "example": 0.3
+    },
+    "max_tokens": {
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 500,
+      "description": "Maximum tokens in response (estimate 20 tokens for full translation)",
+      "example": 200
+    }
+  },
+  "additionalProperties": false
+}

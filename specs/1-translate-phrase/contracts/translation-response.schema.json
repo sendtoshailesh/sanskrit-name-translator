@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Translation Response",
+  "description": "Response from LLM or cache with Sanskrit translation",
+  "type": "object",
+  "required": [
+    "english_input",
+    "sanskrit_name",
+    "meaning",
+    "transliteration",
+    "source",
+    "created_at"
+  ],
+  "properties": {
+    "english_input": {
+      "type": "string",
+      "description": "Original English phrase (echoed from request)",
+      "minLength": 1,
+      "maxLength": 500,
+      "example": "flowing river"
+    },
+    "sanskrit_name": {
+      "type": "string",
+      "description": "Sanskrit name in Devanagari script (Unicode)",
+      "minLength": 1,
+      "maxLength": 100,
+      "example": "नदी"
+    },
+    "meaning": {
+      "type": "string",
+      "description": "1-2 sentence meaning capturing Sanskrit root and English interpretation",
+      "minLength": 10,
+      "maxLength": 500,
+      "example": "Water in motion; represents continuous change and the life force of nature."
+    },
+    "transliteration": {
+      "type": "string",
+      "description": "Romanized transliteration (IAST standard, ASCII only)",
+      "pattern": "^[a-zA-Z\\s-']+$",
+      "minLength": 1,
+      "maxLength": 100,
+      "example": "nadi"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "api",
+        "cache"
+      ],
+      "description": "Origin of response (api=from Azure AI Foundry, cache=from file-based cache)",
+      "example": "api"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when response was generated",
+      "example": "2026-01-28T10:30:45.123Z"
+    }
+  },
+  "additionalProperties": false
+}

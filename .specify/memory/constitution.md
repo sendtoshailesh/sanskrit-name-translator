@@ -1,50 +1,46 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Sanskrit Name Translator Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. CLI-First Design
+The Sanskrit name translator is fundamentally a command-line application. All features must be accessible and testable via CLI. The application accepts English phrases via arguments or stdin and outputs Sanskrit names via stdout in both JSON and human-readable formats. Error messages must go to stderr for proper piping and scripting support.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. LLM Integration Standards
+LLM calls are the core translation mechanism. All requests to language models MUST include explicit prompts defining the output format (JSON with fields: english_input, sanskrit_name, meaning, transliteration). Responses must be validated against expected schema before use. API keys and endpoints are externalized via environment variables; no hardcoded credentials allowed.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Test-First for Translation Logic (NON-NEGOTIABLE)
+TDD mandatory: Test cases written first for translation quality, error handling, and API integration. Tests MUST cover: valid English phrases, edge cases (numbers, special characters), API timeouts, rate limiting, malformed LLM responses. Red-Green-Refactor cycle strictly enforced before feature merge.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Caching & Performance
+Repeated queries for identical English phrases MUST return cached Sanskrit translations without re-invoking the LLM. Cache key is the normalized English input; cache storage can be in-memory or file-based. Cache invalidation policy must be documented. This reduces costs and latency.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Robust Error Handling & Observability
+All errors (network failures, LLM API errors, invalid input, cache issues) must be reported with structured logging (JSON format with timestamp, level, message, context). Users see clear, actionable error messages. Debugging is enabled via verbose flag; logs include request/response payloads when in debug mode.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**Platform: use strctly Azure platform with most of serverless services
+**Language/Runtime**: Python 3.11+ (or language specified in plan.md)  
+**LLM Provider**: Azure AI Foundry (or compatible provider; endpoint/model configurable via environment)  
+**Input/Output Format**: Text (stdin/args) → JSON or pretty-printed human-readable output  
+**Storage**: Optional file-based cache for translations (optional, no external database required for MVP)  
+**Dependency Management**: Use poetry/pip with pinned versions; lock file required in repository  
+**Secrets Management**: follow best practices on Azure 
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Code Organization**: Single project structure with `src/`, `tests/`, `scripts/` directories at repository root  
+**Branch Naming**: Feature branches use format `[###-feature-name]`; commits must reference task IDs  
+**Testing Gates**: All features require 80%+ code coverage (translator core, LLM interface, cache layer); integration tests for end-to-end CLI flow required before merge  
+**Review Process**: All PRs must verify: (1) Tests pass and coverage maintained, (2) Error handling complete, (3) Backward compatibility or migration documented  
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all ad-hoc development practices. Amendments require:
+- Documentation of the rationale (what principle changed and why)
+- Approval from project maintainers
+- Propagation to affected templates (plan, spec, tasks) with explicit migration notes
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+All PRs/code reviews MUST verify compliance with these principles. Use `.specify/templates/commands/` guidance for runtime development workflow.
+
+**Version**: 1.0.0 | **Ratified**: 2026-01-28 | **Last Amended**: 2026-01-28
